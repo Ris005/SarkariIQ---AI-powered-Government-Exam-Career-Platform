@@ -2,6 +2,7 @@ services:
   - type: web
     name: job-search-backend
     runtime: python
+    rootDir: backend
     region: oregon
     plan: free
     buildCommand: "./build.sh"
@@ -23,7 +24,31 @@ services:
         value: "True"
       - key: DATABASE_URL
         sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_API_MODEL
+        value: "gpt-4o-mini"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHANNEL_ID
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
       - key: API_LOG_TO_STDOUT
         value: "1"
       - key: PYTHON_VERSION
         value: "3.13.0"
+
+  - type: web
+    name: sarkariiq-web
+    runtime: node
+    region: oregon
+    plan: free
+    rootDir: frontend
+    buildCommand: "npm ci && npm run build"
+    startCommand: "npm start -- --hostname 0.0.0.0 --port $PORT"
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: "https://job-search-backend-nhz4.onrender.com/api"
