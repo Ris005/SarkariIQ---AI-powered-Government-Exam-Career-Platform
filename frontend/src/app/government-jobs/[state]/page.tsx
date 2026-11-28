@@ -4,6 +4,8 @@ import { MapPin, ChevronRight, Wrench } from 'lucide-react';
 import { getState, STATES } from '@/lib/districts';
 import { notFound } from 'next/navigation';
 
+export const dynamic = 'force-dynamic';
+
 export function generateStaticParams() {
   return STATES.map(s => ({ state: s.slug }));
 }

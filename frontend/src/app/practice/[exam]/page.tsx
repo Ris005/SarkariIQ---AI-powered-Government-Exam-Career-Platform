@@ -7,6 +7,8 @@ import { EXAM_CATEGORIES, findExamInfo } from '@/lib/pyq-types';
 
 type Props = { params: Promise<{ exam: string }> };
 
+export const dynamic = 'force-dynamic';
+
 // One page per exam, e.g. /practice/gate_ece (Engineering → GATE ECE).
 export function generateStaticParams() {
   return EXAM_CATEGORIES.flatMap((cat) => cat.exams.map((e) => ({ exam: e.value })));

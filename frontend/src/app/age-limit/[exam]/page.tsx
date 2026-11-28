@@ -6,6 +6,8 @@ import { AGE_LIMIT_DATA, getAgeLimitBySlug } from '../age-limit-data';
 import { AgeLimitDetail } from '../AgeLimitDetail';
 import { ApproxDataNotice } from '../../cutoff-tracker/ApproxDataNotice';
 
+export const dynamic = 'force-dynamic';
+
 export function generateStaticParams() {
   return AGE_LIMIT_DATA.map((e) => ({ exam: e.slug }));
 }

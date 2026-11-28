@@ -8,6 +8,8 @@ import { JobListSkeleton } from '@/components/JobCardSkeleton';
 import { getDistrict, getAllDistrictParams } from '@/lib/districts';
 import { notFound } from 'next/navigation';
 
+export const dynamic = 'force-dynamic';
+
 export async function generateStaticParams() {
   return getAllDistrictParams();
 }

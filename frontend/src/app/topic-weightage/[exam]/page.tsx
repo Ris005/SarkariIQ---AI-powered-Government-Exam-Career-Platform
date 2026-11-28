@@ -7,6 +7,8 @@ import { ApproxNote, TwText } from '../TwText';
 import { BASE_PATH } from '../types';
 import { WeightageDetail } from './WeightageDetail';
 
+export const dynamic = 'force-dynamic';
+
 export async function generateStaticParams() {
   const slugs = await fetchExamSlugs();
   return slugs.map((slug) => ({ exam: slug }));

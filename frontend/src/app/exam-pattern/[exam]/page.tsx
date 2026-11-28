@@ -11,6 +11,8 @@ interface Props {
   params: Promise<{ exam: string }>;
 }
 
+export const dynamic = 'force-dynamic';
+
 export function generateStaticParams() {
   return EXAM_PATTERNS.map((p) => ({ exam: p.key }));
 }

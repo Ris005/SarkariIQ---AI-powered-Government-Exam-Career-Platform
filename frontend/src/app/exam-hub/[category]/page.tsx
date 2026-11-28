@@ -41,6 +41,8 @@ const HUB_CATEGORIES = [
 
 type HubCategory = (typeof HUB_CATEGORIES)[number];
 
+export const dynamic = 'force-dynamic';
+
 export function generateStaticParams() {
   return HUB_CATEGORIES.map((category) => ({ category }));
 }

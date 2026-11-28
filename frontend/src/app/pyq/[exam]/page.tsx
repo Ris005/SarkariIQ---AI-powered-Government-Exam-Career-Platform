@@ -7,6 +7,8 @@ import { EXAM_CATEGORIES, findExamInfo } from '@/lib/pyq-types';
 
 type Props = { params: Promise<{ exam: string }> };
 
+export const dynamic = 'force-dynamic';
+
 // Generate all exam pages at build time for SEO
 export function generateStaticParams() {
   const params: { exam: string }[] = [];

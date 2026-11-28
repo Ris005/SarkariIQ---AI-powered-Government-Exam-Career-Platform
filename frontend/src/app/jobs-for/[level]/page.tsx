@@ -11,6 +11,8 @@ interface Props {
   params: Promise<{ level: string }>;
 }
 
+export const dynamic = 'force-dynamic';
+
 export function generateStaticParams() {
   return Object.keys(LEVELS).map((level) => ({ level }));
 }

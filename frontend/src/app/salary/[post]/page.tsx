@@ -6,6 +6,8 @@ import { SALARY_DATA, getSalaryBySlug } from '../salary-data';
 import { SalaryDetail } from '../SalaryDetail';
 import { ApproxDataNotice } from '../../cutoff-tracker/ApproxDataNotice';
 
+export const dynamic = 'force-dynamic';
+
 export function generateStaticParams() {
   return SALARY_DATA.map((p) => ({ post: p.slug }));
 }
