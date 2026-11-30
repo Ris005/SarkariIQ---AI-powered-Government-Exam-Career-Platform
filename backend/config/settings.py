@@ -1,4 +1,5 @@
 import os
+import secrets
 from pathlib import Path
 from dotenv import load_dotenv
 import dj_database_url
@@ -7,10 +8,12 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-dev-only-key-do-not-use-in-production-x9k2m4",
-)
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
+if not SECRET_KEY and os.environ.get("GITHUB_ACTIONS") == "true":
+    # Scheduled jobs need Django settings but do not persist signed sessions.
+    SECRET_KEY = secrets.token_urlsafe(50)
+elif not SECRET_KEY:
+    SECRET_KEY = "django-insecure-dev-only-key-do-not-use-in-production-x9k2m4"
 
 if not SECRET_KEY:
     raise ValueError("DJANGO_SECRET_KEY environment variable is required")
