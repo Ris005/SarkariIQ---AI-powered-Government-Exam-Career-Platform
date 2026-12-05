@@ -6,6 +6,11 @@ export type AuthUser = {
   last_name: string;
 };
 
+type CsrfResponse = {
+  csrfToken?: unknown;
+  detail?: unknown;
+};
+
 export const AUTH_API = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '/api/auth');
 
 export async function authRequest(path: string, options: RequestInit = {}) {
@@ -15,9 +20,7 @@ export async function authRequest(path: string, options: RequestInit = {}) {
   if (options.body) headers.set('Content-Type', 'application/json');
 
   if (method !== 'GET') {
-    await getCsrfToken();
-    const csrf = getCookie('csrftoken');
-    if (csrf) headers.set('X-CSRFToken', csrf);
+    headers.set('X-CSRFToken', await getCsrfToken());
   }
 
   const response = await fetch(`${AUTH_API}${path}`, {
@@ -34,15 +37,21 @@ export async function authRequest(path: string, options: RequestInit = {}) {
   return data;
 }
 
-export async function getCsrfToken() {
-  await fetch(`${AUTH_API}/csrf/`, { credentials: 'include' });
-  return getCookie('csrftoken');
-}
+export async function getCsrfToken(): Promise<string> {
+  const response = await fetch(`${AUTH_API}/csrf/`, {
+    headers: { Accept: 'application/json' },
+    credentials: 'include',
+  });
+  const data: CsrfResponse = await response.json().catch(() => {
+    throw new Error('Unexpected server response while requesting a CSRF token.');
+  });
 
-export function getCookie(name: string) {
-  if (typeof document === 'undefined') return null;
-  return document.cookie
-    .split('; ')
-    .find((row) => row.startsWith(`${name}=`))
-    ?.split('=')[1] || null;
+  if (!response.ok) {
+    throw new Error(typeof data.detail === 'string' ? data.detail : 'Could not obtain a CSRF token.');
+  }
+  if (typeof data.csrfToken !== 'string' || !data.csrfToken) {
+    throw new Error('The server did not provide a CSRF token.');
+  }
+
+  return data.csrfToken;
 }
