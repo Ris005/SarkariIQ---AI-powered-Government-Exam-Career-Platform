@@ -107,6 +107,11 @@ Configure secrets through environment variables or deployment secret managers. N
 
 Rotate all credentials if they have previously been committed or shared outside a secret manager.
 
+For the Render deployment, include every frontend origin in both `CORS_ALLOWED_ORIGINS`
+and `CSRF_TRUSTED_ORIGINS`. Telegram alerts also require `TELEGRAM_BOT_TOKEN` and
+`TELEGRAM_CHANNEL_ID` to be configured as backend environment secrets; the bot must
+be able to post to the configured channel.
+
 ## API Health and Main Routes
 
 - `GET /api/health/`
