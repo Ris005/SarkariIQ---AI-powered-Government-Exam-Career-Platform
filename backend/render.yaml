@@ -51,4 +51,4 @@ services:
     startCommand: "npm start -- --hostname 0.0.0.0 --port $PORT"
     envVars:
       - key: NEXT_PUBLIC_API_URL
-        value: "https://job-search-backend-nhz4.onrender.com/api"
+        value: "https://job-search-backend-xwch.onrender.com/api"
