@@ -4,7 +4,7 @@ from django.core.management import call_command
 from django.test import TestCase
 
 from jobs.models import Job, TelegramAlertLog
-from jobs.telegram import notify_new_job
+from jobs.telegram import normalize_telegram_chat_id, notify_new_job
 
 CMD = "jobs.management.commands.send_telegram_alerts.notify_new_job"
 
@@ -14,6 +14,11 @@ def _job(slug, title, content_type="job", **kw):
 
 
 class TelegramAlertTests(TestCase):
+    def test_public_channel_username_is_normalized_for_telegram(self):
+        self.assertEqual(normalize_telegram_chat_id("SarNaukri"), "@SarNaukri")
+        self.assertEqual(normalize_telegram_chat_id("@SarNaukri"), "@SarNaukri")
+        self.assertEqual(normalize_telegram_chat_id("-1001234567890"), "-1001234567890")
+
     def test_capped_big_exams_first_notice_skipped_and_sent_once(self):
         _job("small", "Some Municipal Clerk Typist Form 2026")  # 'Clerk' is a big-exam word
         _job("tiny", "Village Library Attendant Form 2026", vacancies=3)

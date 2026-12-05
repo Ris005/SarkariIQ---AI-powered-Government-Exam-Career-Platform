@@ -6,6 +6,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from jobs.models import Job
+from jobs.telegram import normalize_telegram_chat_id
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +24,7 @@ class Command(BaseCommand):
             )
             return
 
+        channel_id = normalize_telegram_chat_id(channel_id)
         today = timezone.now().date()
         new_jobs = Job.objects.filter(
             content_type="job", is_active=True, posted_date=today

@@ -17,6 +17,13 @@ TELEGRAM_API_URL = "https://api.telegram.org/bot{token}/sendMessage"
 SITE_URL = "https://sarkarialert.online"
 
 
+def normalize_telegram_chat_id(chat_id: str | int) -> str:
+    value = str(chat_id).strip()
+    if value and not value.startswith("@") and not value.lstrip("-").isdigit():
+        return f"@{value}"
+    return value
+
+
 def send_telegram_message(text: str, chat_id: str = None) -> dict | None:
     """
     Send a message via the Telegram Bot API.
@@ -39,6 +46,7 @@ def send_telegram_message(text: str, chat_id: str = None) -> dict | None:
         logger.error("No chat_id provided and TELEGRAM_CHANNEL_ID is not configured.")
         return None
 
+    chat_id = normalize_telegram_chat_id(chat_id)
     url = TELEGRAM_API_URL.format(token=token)
     payload = {
         "chat_id": chat_id,

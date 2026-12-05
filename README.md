@@ -102,7 +102,7 @@ Configure secrets through environment variables or deployment secret managers. N
 | `OPENAI_API_MODEL` | OpenAI model, such as `gpt-4o-mini` |
 | `GEMINI_API_KEY` | Optional Gemini fallback provider key |
 | `TELEGRAM_BOT_TOKEN` | Telegram bot token |
-| `TELEGRAM_CHANNEL_ID` | Numeric Telegram channel/chat ID |
+| `TELEGRAM_CHANNEL_ID` | Numeric chat ID or `@public_channel_username` |
 | `TELEGRAM_WEBHOOK_SECRET` | Optional Telegram webhook secret |
 
 Rotate all credentials if they have previously been committed or shared outside a secret manager.

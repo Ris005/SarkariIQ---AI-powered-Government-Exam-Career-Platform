@@ -16,6 +16,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from jobs.telegram import normalize_telegram_chat_id
 from pyq.models import ExamQuestion
 
 EXAMS = {
@@ -115,7 +116,11 @@ class Command(BaseCommand):
             self.stdout.write(json.dumps(payload, ensure_ascii=False, indent=1))
             return
         try:
-            r = requests.post(POLL_URL.format(token=token), json={"chat_id": chat, **payload}, timeout=15)
+            r = requests.post(
+                POLL_URL.format(token=token),
+                json={"chat_id": normalize_telegram_chat_id(chat), **payload},
+                timeout=15,
+            )
             data = r.json()
         except (requests.RequestException, ValueError) as e:
             self.stderr.write(f"Telegram request failed: {e}")
