@@ -356,14 +356,24 @@ def telegram_webhook_view(request, secret):
 def health_view(request):
     """Health check endpoint for monitoring."""
     from django.db import connection
+    from django.contrib.auth import get_user_model
+    from pyq.models import ExamQuestion
+
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
         job_count = Job.objects.filter(is_active=True).count()
+        all_job_count = Job.objects.count()
+        question_count = ExamQuestion.objects.count()
+        user_count = get_user_model().objects.count()
         return Response({
             "status": "healthy",
             "database": "connected",
+            "database_engine": connection.vendor,
             "active_jobs": job_count,
+            "job_rows": all_job_count,
+            "questions": question_count,
+            "registered_users": user_count,
         })
     except Exception as e:
         return Response(

@@ -31,15 +31,17 @@ class AITestBase(TestCase):
 
 
 class GeminiUnavailableTests(AITestBase):
-    def test_career_returns_503(self):
+    def test_career_uses_offline_fallback(self):
         response = _post(self.client, "career", {"messages": [{"role": "user", "text": "Hi"}]})
-        self.assertEqual(response.status_code, 503)
-        self.assertEqual(response.json(), UNAVAILABLE)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["source"], "offline_fallback")
+        self.assertIn("government career", response.json()["reply"].lower())
 
-    def test_tool_returns_503(self):
+    def test_tool_uses_offline_fallback(self):
         response = _post(self.client, "tool", {"tool": "math", "prompt": "2+2"})
-        self.assertEqual(response.status_code, 503)
-        self.assertEqual(response.json(), UNAVAILABLE)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["source"], "offline_fallback")
+        self.assertIn("step by step", response.json()["reply"].lower())
 
     def test_quiz_uses_static_bank_when_ai_is_off(self):
         response = _post(self.client, "quiz", {"exam": "ssc_cgl", "topic": "math", "count": 10})

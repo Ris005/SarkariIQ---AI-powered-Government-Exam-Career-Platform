@@ -164,3 +164,28 @@ The backend build script already runs static collection and migrations.
 - Use secret managers and deployment environment variables.
 - Use HTTPS and rotated credentials in production.
 - Keep API providers, database access, and Telegram bots restricted to the minimum required scope.
+
+## Architecture notes
+
+- The production database backend must be identified through `GET /api/health/`; its `database_engine`
+  field reports `postgresql`, `sqlite`, or another Django database vendor.
+- Scheduled crawlers update the SQLite database used by GitHub Actions. If production uses PostgreSQL,
+  configure the same `DATABASE_URL` in the scheduled workflows (and keep the SQLite release as a
+  backup). A PostgreSQL deployment does not receive new scheduled rows by redeploying SQLite alone.
+- OpenAI and Gemini calls are direct external API calls with provider fallback. The project does not
+  maintain document embeddings or perform retrieval before generation, so it should not be described
+  as RAG.
+- Career chat and study tools now provide bilingual-rule-based offline fallbacks when AI providers are
+  unavailable. The quiz, eligibility, and search endpoints already have offline fallbacks.
+
+## Public metrics snapshot
+
+As of 2026-12-11:
+
+- 2,244 active listings across all content types (live `/api/health/`).
+- 890 active job notices returned by `/api/jobs/`.
+- 511 active results returned by `/api/results/`.
+- 364 active admit cards returned by `/api/admit-cards/`.
+- Live question and registered-user totals must be read from the enhanced `/api/health/` after deployment;
+  the repository checkout currently contains no SQLite data and therefore reports no local user/question
+  count.

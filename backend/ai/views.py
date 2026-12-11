@@ -186,7 +186,26 @@ class CareerView(AIView):
         reply = gemini_text(transcript, system=system, max_tokens=1024, timeout=30, deadline=DEFAULT_DEADLINE)
         if reply:
             return Response({"reply": reply})
-        return _unavailable()
+        user_text = " ".join(
+            _text(turn.get("text")).lower()
+            for turn in turns
+            if turn.get("role") == "user"
+        )
+        if any(word in user_text for word in ("ssc", "railway", "bank", "police", "upsc")):
+            reply = (
+                "Choose an exam only after matching eligibility, exam level and preparation time. "
+                "For a broad government-career plan: start with one exam, complete the official syllabus, "
+                "practice timed previous-year questions, and track application dates. "
+                "Always verify the latest notification and age/qualification rules on the official website."
+            )
+        else:
+            reply = (
+                "To choose the right government career, compare eligibility, education level, age limit, "
+                "exam pattern, posting location and preparation time. Start with exams that match your "
+                "qualification, then use a 3-month weekly plan with daily theory, MCQs and mock tests. "
+                "Verify final rules on the conducting body's official notification."
+            )
+        return Response({"reply": reply, "source": "offline_fallback", "disclaimer": "AI provider unavailable"})
 
 
 # ---------------------------------------------------------------------------
@@ -218,7 +237,22 @@ class ToolView(AIView):
         )
         if reply:
             return Response({"reply": reply})
-        return _unavailable()
+        prompt_text = prompt.strip()
+        fallbacks = {
+            "doubt": "Explain the concept first, then give: 1) key formula or rule, 2) one simple example, "
+                      "3) two exam tricks, and 4) one common mistake to avoid.",
+            "math": "Solve step by step: identify the given values, apply the correct formula, show each "
+                    "calculation, state the final answer with units, and add one shortcut.",
+            "syllabus": "Create a syllabus table with columns for topic, priority, and preparation action. "
+                        "Start with high-weightage topics and finish with mixed mock tests.",
+            "vocabulary": "For each word, provide: meaning, Hindi meaning, part of speech, one example, "
+                           "one synonym and one antonym.",
+            "answer-writer": "Structure the answer as: Introduction, 3-5 clear body points with examples/data, "
+                             "and a balanced conclusion. Keep it concise and exam-oriented.",
+        }
+        template = fallbacks.get(tool, "Use a clear step-by-step explanation and verify the answer.")
+        reply = f"{template}\n\nOffline study prompt: {prompt_text[:600]}"
+        return Response({"reply": reply, "source": "offline_fallback", "disclaimer": "AI provider unavailable"})
 
 
 # ---------------------------------------------------------------------------

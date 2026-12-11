@@ -29,6 +29,8 @@ jobs:
   generate-and-crawl:
     runs-on: ubuntu-latest
     timeout-minutes: 55
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
     defaults:
       run:
         working-directory: backend
