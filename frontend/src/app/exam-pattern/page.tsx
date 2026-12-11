@@ -75,7 +75,7 @@ export default function ExamPatternPage() {
       <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Exam pattern & weightage</h1>
       <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-6">
         {EXAM_PATTERNS.length} exams. Section weightage is computed from the official marks split. Entries marked
-        "re-check" follow the latest notification we could find — confirm before your exam cycle.
+        &ldquo;re-check&rdquo; follow the latest notification we could find — confirm before your exam cycle.
       </p>
       <ApproxDataNotice />
       <ExamPatternIndex patterns={EXAM_PATTERNS} />

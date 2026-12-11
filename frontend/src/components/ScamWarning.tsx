@@ -13,7 +13,7 @@ export function ScamWarning({ officialHost }: { officialHost?: string }) {
         <ShieldAlert className="w-4.5 h-4.5 mt-0.5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
         <div className="space-y-1">
           <p className="font-bold">
-            Never pay anyone to apply, for a "guaranteed selection", or for a leaked paper.
+            Never pay anyone to apply, for a &ldquo;guaranteed selection&rdquo;, or for a leaked paper.
             <span className="font-normal"> Exam fees are paid only on the official website{officialHost ? ` (${officialHost})` : ''}.</span>
           </p>
           <p className="text-[13px] text-amber-800 dark:text-amber-200">

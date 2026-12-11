@@ -175,14 +175,6 @@ export function MockTestsClient() {
     }
   };
 
-  // Auto-submit when timer runs out
-  useEffect(() => {
-    if (timeLeft === 0 && phase === 'test' && questions.length > 0) {
-      submitTest();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timeLeft]);
-
   useEffect(() => {
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, []);
@@ -211,6 +203,14 @@ export function MockTestsClient() {
     } catch {}
     setPhase('results');
   };
+
+  // Auto-submit when timer runs out
+  useEffect(() => {
+    if (timeLeft === 0 && phase === 'test' && questions.length > 0) {
+      submitTest();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeLeft]);
 
   const resetAll = () => {
     if (timerRef.current) clearInterval(timerRef.current);

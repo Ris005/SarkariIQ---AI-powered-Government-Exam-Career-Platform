@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { MathText } from '@/components/pyq/MathText';
 import { QuestionNotes } from '@/components/pyq/QuestionNotes';
 import type { PYQQuestion } from '@/lib/pyq-types';
+import Link from 'next/link';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
@@ -138,9 +139,11 @@ export function RevisionClient() {
   const [showAnswer, setShowAnswer] = useState(false);
   const [reviewedCount, setReviewedCount] = useState(0);
   const [error, setError] = useState('');
+  const [now, setNow] = useState(0);
 
   // Load cards on mount
   useEffect(() => {
+    setNow(Date.now());
     setDueCards(getDueCards());
     setUpcomingCards(getUpcomingCards());
   }, []);
@@ -309,13 +312,13 @@ export function RevisionClient() {
                 ? (hi ? 'अगली रिवीजन जल्द आएगी। PYQ अभ्यास जारी रखें।' : 'Next review coming soon. Keep practicing PYQ.')
                 : (hi ? 'PYQ अभ्यास में गलत उत्तर स्वचालित रूप से यहाँ जुड़ जाएंगे।' : 'Wrong answers from PYQ practice will automatically appear here.')}
             </p>
-            <a
+            <Link
               href="/pyq"
               className="inline-flex items-center gap-2 mt-4 px-5 py-2.5 rounded-xl bg-gov-saffron text-white text-sm font-bold active:scale-95 transition-all"
             >
               <BookOpen className="w-4 h-4" />
               {hi ? 'PYQ अभ्यास शुरू करें' : 'Start PYQ Practice'}
-            </a>
+            </Link>
           </div>
         )}
 
@@ -352,7 +355,7 @@ export function RevisionClient() {
             <div className="space-y-2">
               {upcomingCards.slice(0, 10).map(card => {
                 const daysUntil = Math.ceil(
-                  (new Date(card.nextReview).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+                  (new Date(card.nextReview).getTime() - now) / (1000 * 60 * 60 * 24)
                 );
                 return (
                   <div key={card.questionId} className="flex items-center justify-between py-1.5 border-b border-border last:border-0">
@@ -582,12 +585,12 @@ export function RevisionClient() {
         >
           <RotateCcw className="w-5 h-5" /> {hi ? 'डैशबोर्ड' : 'Dashboard'}
         </button>
-        <a
+        <Link
           href="/pyq"
           className="flex-1 flex items-center justify-center gap-2 py-4 rounded-2xl bg-gradient-to-r from-gov-saffron to-orange-600 text-white font-bold text-base shadow-lg shadow-orange-500/20 active:scale-[0.98] transition-all"
         >
           <BookOpen className="w-5 h-5" /> {hi ? 'PYQ अभ्यास' : 'PYQ Practice'}
-        </a>
+        </Link>
       </div>
     </div>
   );

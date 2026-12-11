@@ -6,11 +6,11 @@ import { Flame, CheckCircle, XCircle, Trophy, Calendar, RotateCcw, Share2 } from
 function ConfettiBurst() {
   const pieces = useMemo(() => Array.from({ length: 25 }, (_, i) => ({
     id: i,
-    left: `${Math.random() * 100}%`,
-    delay: `${Math.random() * 2}s`,
-    duration: `${2 + Math.random() * 2}s`,
+    left: `${(i * 37) % 100}%`,
+    delay: `${((i * 7) % 20) / 10}s`,
+    duration: `${2 + ((i * 5) % 20) / 10}s`,
     color: ['#f43f5e', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#ec4899'][i % 6],
-    size: `${6 + Math.random() * 6}px`,
+    size: `${6 + ((i * 3) % 6)}px`,
   })), []);
 
   return (
@@ -23,7 +23,7 @@ function ConfettiBurst() {
         <span key={p.id} style={{
           position: 'absolute', top: 0, left: p.left,
           width: p.size, height: p.size, backgroundColor: p.color,
-          borderRadius: Math.random() > 0.5 ? '50%' : '2px',
+          borderRadius: p.id % 2 === 0 ? '50%' : '2px',
           animation: `confetti-fall ${p.duration} ${p.delay} ease-out forwards, confetti-sway ${p.duration} ${p.delay} ease-in-out infinite`,
         }} />
       ))}
@@ -66,20 +66,6 @@ export function DailyQuizClient() {
   const [alreadyDone, setAlreadyDone] = useState(false);
   const today = new Date().toISOString().split('T')[0];
 
-  useEffect(() => {
-    const s = loadStreak();
-    const h = loadHistory();
-    setStreak(s);
-    setHistory(h);
-
-    // Check if already completed today
-    if (h.some(e => e.date === today)) {
-      setAlreadyDone(true);
-    }
-
-    fetchQuiz();
-  }, []);
-
   async function fetchQuiz() {
     setLoading(true);
     try {
@@ -93,6 +79,20 @@ export function DailyQuizClient() {
     } catch {}
     setLoading(false);
   }
+
+  useEffect(() => {
+    const s = loadStreak();
+    const h = loadHistory();
+    setStreak(s);
+    setHistory(h);
+
+    // Check if already completed today
+    if (h.some(e => e.date === today)) {
+      setAlreadyDone(true);
+    }
+
+    fetchQuiz();
+  }, []);
 
   function handleAnswer(optIdx: number) {
     if (revealed[currentQ]) return;

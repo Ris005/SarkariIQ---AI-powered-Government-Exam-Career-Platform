@@ -39,7 +39,6 @@ export function HindiTypingTest() {
   const [result, setResult] = useState<ResultData | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const startTimeRef = useRef<number>(0);
 
   const pickRandomParagraph = useCallback(() => {
     const idx = Math.floor(Math.random() * HINDI_PARAGRAPHS.length);
@@ -50,7 +49,7 @@ export function HindiTypingTest() {
     pickRandomParagraph();
   }, [pickRandomParagraph]);
 
-  const calculateStats = useCallback(() => {
+  const calculateStats = useCallback((elapsedMinutes: number) => {
     let correct = 0;
     let errors = 0;
     const len = typedText.length;
@@ -61,7 +60,7 @@ export function HindiTypingTest() {
         errors++;
       }
     }
-    const elapsed = (Date.now() - startTimeRef.current) / 1000 / 60; // minutes
+    const elapsed = elapsedMinutes;
     const words = typedText.trim().split(/\s+/).filter(Boolean).length;
     const wpm = elapsed > 0 ? Math.round(words / elapsed) : 0;
     const accuracy = len > 0 ? Math.round((correct / len) * 100) : 0;
@@ -78,10 +77,11 @@ export function HindiTypingTest() {
   const finishTest = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
     setStatus('finished');
-    const stats = calculateStats();
+    const elapsedMinutes = Math.max((duration - timeLeft) / 60, 1 / 60);
+    const stats = calculateStats(elapsedMinutes);
     const { grade, gradeColor } = getGrade(stats.wpm);
     setResult({ ...stats, grade, gradeColor });
-  }, [calculateStats]);
+  }, [calculateStats, duration, timeLeft]);
 
   useEffect(() => {
     if (status === 'running' && timeLeft <= 0) {
@@ -95,7 +95,6 @@ export function HindiTypingTest() {
     setTimeLeft(duration);
     setResult(null);
     setStatus('running');
-    startTimeRef.current = Date.now();
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
       setTimeLeft((prev) => {
@@ -125,7 +124,8 @@ export function HindiTypingTest() {
     return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
   };
 
-  const liveStats = status === 'running' ? calculateStats() : null;
+  const elapsedMinutes = Math.max((duration - timeLeft) / 60, 1 / 60);
+  const liveStats = status === 'running' ? calculateStats(elapsedMinutes) : null;
 
   const renderHighlightedText = () => {
     return paragraph.split('').map((char, i) => {

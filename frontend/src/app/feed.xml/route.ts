@@ -1,13 +1,24 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 const SITE_URL = 'https://sarkarialert.online';
 
+interface FeedJob {
+  title: string;
+  slug: string;
+  posted_date: string;
+  organization: string;
+  qualification?: string;
+  vacancies?: number;
+  last_date?: string;
+  category: string;
+}
+
 export async function GET() {
-  let jobs: any[] = [];
+  let jobs: FeedJob[] = [];
   try {
     const res = await fetch(`${API_BASE}/news/?page_size=50`, { next: { revalidate: 3600 } });
     if (res.ok) {
       const data = await res.json();
-      jobs = data.results || [];
+      jobs = (data.results as FeedJob[]) || [];
     }
   } catch {
     // Feed still works with no items
@@ -23,7 +34,7 @@ export async function GET() {
 
   const items = jobs
     .map(
-      (job: any) => `
+      (job: FeedJob) => `
     <item>
       <title><![CDATA[${job.title}]]></title>
       <link>${SITE_URL}/jobs/${escapeXml(job.slug)}</link>

@@ -22,7 +22,7 @@ export default function NotFound() {
 
       <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Page Not Found</h2>
       <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-md mx-auto">
-        The page you are looking for doesn't exist or the job posting may have been removed. Try searching or browse our sections below.
+        The page you are looking for doesn&apos;t exist or the job posting may have been removed. Try searching or browse our sections below.
       </p>
 
       {/* Quick links */}

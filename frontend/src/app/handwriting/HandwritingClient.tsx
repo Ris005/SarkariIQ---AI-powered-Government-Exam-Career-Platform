@@ -38,23 +38,6 @@ export function HandwritingClient() {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const lastPos = useRef<{ x: number; y: number } | null>(null);
 
-  useEffect(() => {
-    setPrompt(PROMPTS[Math.floor(Math.random() * PROMPTS.length)]);
-  }, []);
-
-  useEffect(() => {
-    drawLines();
-  }, []);
-
-  useEffect(() => {
-    if (timing) {
-      timerRef.current = setInterval(() => setSeconds(s => s + 1), 1000);
-    } else if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [timing]);
-
   const drawLines = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -78,6 +61,23 @@ export function HandwritingClient() {
     ctx.lineTo(40, canvas.height);
     ctx.stroke();
   }, []);
+
+  useEffect(() => {
+    setPrompt(PROMPTS[Math.floor(Math.random() * PROMPTS.length)]);
+  }, []);
+
+  useEffect(() => {
+    drawLines();
+  }, [drawLines]);
+
+  useEffect(() => {
+    if (timing) {
+      timerRef.current = setInterval(() => setSeconds(s => s + 1), 1000);
+    } else if (timerRef.current) {
+      clearInterval(timerRef.current);
+    }
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [timing]);
 
   const getPos = (e: React.MouseEvent | React.TouchEvent) => {
     const canvas = canvasRef.current;

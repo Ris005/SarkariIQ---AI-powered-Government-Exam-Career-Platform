@@ -47,6 +47,21 @@ export function CurrentAffairsClient() {
   // Streak
   const [streak, setStreak] = useState(0);
 
+  async function fetchData() {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/current-affairs/?days=7`).catch(() => null);
+      if (res && res.ok) {
+        const json = await res.json();
+        setData(json.results || []);
+        if (json.results?.length > 0) {
+          setSelectedDate(json.results[0].date);
+        }
+      }
+    } catch {}
+    setLoading(false);
+  }
+
   useEffect(() => {
     // Load streak from localStorage
     const saved = localStorage.getItem('ca_streak');
@@ -60,22 +75,6 @@ export function CurrentAffairsClient() {
     }
     fetchData();
   }, []);
-
-  async function fetchData() {
-    setLoading(true);
-    try {
-      // Always the backend: the old bundled JSON was frozen at the last deploy.
-      const res = await fetch(`${API_BASE}/current-affairs/?days=7`).catch(() => null);
-      if (res && res.ok) {
-        const json = await res.json();
-        setData(json.results || []);
-        if (json.results?.length > 0) {
-          setSelectedDate(json.results[0].date);
-        }
-      }
-    } catch {}
-    setLoading(false);
-  }
 
   const current = data.find(d => d.date === selectedDate);
   const dateIndex = data.findIndex(d => d.date === selectedDate);

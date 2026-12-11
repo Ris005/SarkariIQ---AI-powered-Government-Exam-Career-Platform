@@ -6,6 +6,7 @@ import {
   Trophy, TrendingUp, Clock, ChevronDown, Timer, ArrowLeft, Printer, Share2,
 } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageProvider';
+import Link from 'next/link';
 import { tr } from '@/lib/translations';
 import { cn } from '@/lib/utils';
 import {
@@ -91,12 +92,6 @@ export function PYQClient({ initialExam, realOnlyMode = false }: { initialExam?:
 
   useEffect(() => { setStats(loadStats()); }, []);
 
-  // Auto-fetch meta when initialExam is provided
-  useEffect(() => {
-    if (initialExam) fetchMeta(initialExam);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // Fetch meta when exam is selected
   const fetchMeta = useCallback(async (exam: string) => {
     setMetaLoading(true);
@@ -106,6 +101,12 @@ export function PYQClient({ initialExam, realOnlyMode = false }: { initialExam?:
       setMeta(null);
     }
     setMetaLoading(false);
+  }, []);
+
+  // Auto-fetch meta when initialExam is provided
+  useEffect(() => {
+    if (initialExam) fetchMeta(initialExam);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Start quiz
@@ -161,14 +162,6 @@ export function PYQClient({ initialExam, realOnlyMode = false }: { initialExam?:
       setPhase('select_options');
     }
   };
-
-  // Auto-submit mock when timer runs out
-  useEffect(() => {
-    if (mode === 'mock' && timeLeft === 0 && phase === 'playing' && questions.length > 0) {
-      submitMock();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timeLeft]);
 
   // Cleanup timer
   useEffect(() => {
@@ -255,6 +248,14 @@ export function PYQClient({ initialExam, realOnlyMode = false }: { initialExam?:
     }
     setPhase('results');
   };
+
+  // Auto-submit mock when timer runs out
+  useEffect(() => {
+    if (mode === 'mock' && timeLeft === 0 && phase === 'playing' && questions.length > 0) {
+      submitMock();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeLeft]);
 
   const resetQuiz = () => {
     if (timerRef.current) clearInterval(timerRef.current);
@@ -369,7 +370,7 @@ export function PYQClient({ initialExam, realOnlyMode = false }: { initialExam?:
                   })}
               </div>
             )}
-            <a
+            <Link
               href="/practice"
               className="block mt-5 rounded-2xl border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-900/20 p-4 text-sm text-foreground"
             >
@@ -377,7 +378,7 @@ export function PYQClient({ initialExam, realOnlyMode = false }: { initialExam?:
               {hi
                 ? '170+ परीक्षाओं के पैटर्न में अभ्यास प्रश्न और मॉक टेस्ट → Practice'
                 : 'Practice questions and mock tests in the pattern of 170+ exams → Practice'}
-            </a>
+            </Link>
           </div>
         ) : (
         <>

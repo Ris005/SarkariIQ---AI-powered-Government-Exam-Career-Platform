@@ -31,6 +31,38 @@ export function SearchPageClient({ initialQuery, initialMode }: { initialQuery: 
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const router = useRouter();
 
+  const doSearch = async (q: string, searchMode: 'normal' | 'ai') => {
+    if (!q || q.length < 2) return;
+    setLoading(true);
+    setError('');
+    setSearched(true);
+    setMode(searchMode);
+
+    const params = new URLSearchParams({ q, mode: searchMode });
+    router.replace(`/search?${params.toString()}`, { scroll: false });
+
+    try {
+      if (searchMode === 'ai') {
+        const data = await postAI<AiResponse>('search', { query: q });
+        if (data.error) {
+          setError(data.error);
+        } else {
+          setResults(data.results || []);
+          setAiSummary(data.summary || '');
+          setAiFilters(data.filters || {});
+        }
+      } else {
+        const data = await searchJobs(q);
+        setResults(data.results || []);
+        setAiSummary('');
+        setAiFilters({});
+      }
+    } catch {
+      setError(tr('common.error', lang));
+    }
+    setLoading(false);
+  };
+
   // Voice setup
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -61,38 +93,6 @@ export function SearchPageClient({ initialQuery, initialMode }: { initialQuery: 
       doSearch(initialQuery, initialMode === 'ai' ? 'ai' : 'normal');
     }
   }, []);
-
-  const doSearch = async (q: string, searchMode: 'normal' | 'ai') => {
-    if (!q || q.length < 2) return;
-    setLoading(true);
-    setError('');
-    setSearched(true);
-    setMode(searchMode);
-
-    const params = new URLSearchParams({ q, mode: searchMode });
-    router.replace(`/search?${params.toString()}`, { scroll: false });
-
-    try {
-      if (searchMode === 'ai') {
-        const data = await postAI<AiResponse>('search', { query: q });
-        if (data.error) {
-          setError(data.error as string);
-        } else {
-          setResults(data.results || []);
-          setAiSummary(data.summary || '');
-          setAiFilters(data.filters || {});
-        }
-      } else {
-        const data = await searchJobs(q);
-        setResults(data.results || []);
-        setAiSummary('');
-        setAiFilters({});
-      }
-    } catch {
-      setError(tr('common.error', lang));
-    }
-    setLoading(false);
-  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
