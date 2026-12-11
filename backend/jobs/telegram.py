@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 TELEGRAM_API_URL = "https://api.telegram.org/bot{token}/sendMessage"
 
 
-SITE_URL = "https://sarkarialert.online"
+SITE_URL = "https://sarkariiq-web.onrender.com/"
 
 
 def normalize_telegram_chat_id(chat_id: str | int) -> str:
