@@ -11,7 +11,7 @@ type CsrfResponse = {
   detail?: unknown;
 };
 
-export const AUTH_API = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api').replace(/\/api\/?$/, '/api/auth');
+export const AUTH_API = '/api/auth';
 
 export async function authRequest(path: string, options: RequestInit = {}) {
   const method = (options.method || 'GET').toUpperCase();

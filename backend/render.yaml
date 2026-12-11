@@ -52,3 +52,5 @@ services:
     envVars:
       - key: NEXT_PUBLIC_API_URL
         value: "https://job-search-backend-nhz4.onrender.com/api"
+      - key: NEXT_PUBLIC_AUTH_API_URL
+        value: "https://job-search-backend-xwch.onrender.com/api/auth"
